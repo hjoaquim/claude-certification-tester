@@ -54,6 +54,16 @@ Options are shuffled at runtime, so option and explanation text must never refer
 
 ### Adding a certification
 
+With [Claude Code](https://claude.com/claude-code), run the project command and point it at the exam guide:
+
+```
+/add-certification path/to/exam-guide.pdf
+```
+
+It extracts the exam format and asks you to confirm it, then writes the certification file and a question bank for each domain, wires up `index.html`, and runs the check. The steps are in [`.claude/commands/add-certification.md`](.claude/commands/add-certification.md).
+
+To do it by hand:
+
 1. Create `kb/<cert-id>/certification.js` with `KB.cert({ id, name, domains, tasks, scenarios, examItems, examScenarios, timeMinutes, passPct, ... })`.
 2. Add one or more question files in the same folder that call `KB.add("<cert-id>", [...])`.
 3. Add their `<script>` tags to `index.html`, after `kb/index.js` and before `app.js`.
