@@ -193,7 +193,7 @@ if (typeof document !== "undefined") {
         <div class="progress"><i style="width:${pct(answered, S.exam.length)}%"></i></div>
       </div>
       <div class="stack">
-        <div class="scenario"><b>Scenario · ${esc(scen.name)}</b>${esc(scen.context)}</div>
+        ${scen.context ? `<div class="scenario"><b>Scenario · ${esc(scen.name)}</b>${esc(scen.context)}</div>` : ""}
         <div>
           <div class="row small muted"><span>Question ${S.cur + 1} of ${S.exam.length}</span><span class="spacer"></span><span class="pick">${multi ? `Select ${q.answer.length}` : "Select 1"}</span></div>
           <p class="qtext">${esc(q.question)}</p>

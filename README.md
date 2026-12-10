@@ -2,7 +2,10 @@
 
 A static, frontend-only practice exam for certifications. Pick a test, answer the questions, and see your score broken down by domain. There is no backend and no build step.
 
-The first certification is **Claude Certified Architect - Foundations** (CCAR-F), with a bank of 264 scenario-based questions written from the official exam guide.
+Certifications, each with a bank of scenario-based questions written from the official exam guide:
+
+- **Claude Certified Architect - Foundations** (CCAR-F): 264 questions
+- **Claude Certified Associate - Foundations** (CCAO-F): 290 questions
 
 ## Run it
 
@@ -16,7 +19,7 @@ Then go to http://localhost:8765.
 
 ## How it works
 
-- **Full exam** follows the real exam's format: 4 of the 6 scenarios picked at random, 60 questions split by domain weight, a 120-minute timer and a 72% pass mark. Answer options are shuffled on every attempt, so no two exams are the same.
+- **Full exam** follows the real exam's format: its question count split by domain weight, its timer and its pass mark (for CCAR-F, also 4 of its 6 scenarios picked at random). Answer options are shuffled on every attempt, so no two exams are the same.
 - **Single-domain practice** gives 20 random questions from one domain. Results are broken down by the guide's task statements.
 - **Results** show your overall score, your score per domain (or per task statement) and a review of every question with an explanation.
 - **My stats** on the landing page lists past tests and your accuracy by domain across all of them. An unfinished exam can be resumed after a reload. All of this is saved in your browser's `localStorage` only.
@@ -75,4 +78,4 @@ To do it by hand:
 node check.js
 ```
 
-This validates every question loaded by `index.html`: ids, domains, scenarios, task statements, answer indexes, duplicate questions, letter references and em dashes. It also generates 200 exams to check their size, domain quotas, repeats, the variety between attempts and scoring.
+This validates every question loaded by `index.html`: ids, domains, scenarios, task statements, answer indexes, duplicate questions, letter references, em dashes and whether option length gives the answer away (e.g. the correct option is usually the longest). It also generates 200 exams to check their size, domain quotas, repeats, the variety between attempts and scoring.
