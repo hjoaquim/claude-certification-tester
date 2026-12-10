@@ -22,7 +22,7 @@ Then go to http://localhost:8765.
 - **Full exam** follows the real exam's format: its question count split by domain weight, its timer and its pass mark (for CCAR-F, also 4 of its 6 scenarios picked at random). Answer options are shuffled on every attempt, so no two exams are the same.
 - **Single-domain practice** gives 20 random questions from one domain. Results are broken down by the guide's task statements.
 - **Results** show your overall score, your score per domain (or per task statement) and a review of every question with an explanation.
-- **My stats** on the landing page lists past tests and your accuracy by domain across all of them. An unfinished exam can be resumed after a reload. All of this is saved in your browser's `localStorage` only.
+- **My stats** is its own tab on the landing page (`#stats`). It lists past tests and your accuracy by domain across all of them. An unfinished exam can be resumed after a reload. All of this is saved in your browser's `localStorage` only.
 
 Multiple-response questions are scored all-or-nothing.
 

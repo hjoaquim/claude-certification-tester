@@ -112,9 +112,12 @@ if (typeof document !== "undefined") {
     const saved = load();
     const resumable = saved && !saved.done && KB.certs[saved.certId] && saved.endsAt > Date.now();
     const hist = loadHistory().filter((h) => KB.certs[h.certId]);
+    const onStats = location.hash === "#stats";
     app.innerHTML = `
       <div class="stack">
         <div><h1>Certification Diagnostic</h1><p class="muted">Pick a test. Questions start immediately.</p></div>
+        <nav class="tabs"><a href="#tests" class="${onStats ? "" : "on"}">Tests</a><a href="#stats" class="${onStats ? "on" : ""}">My stats${hist.length ? ` <span class="count">${hist.length}</span>` : ""}</a></nav>
+        ${onStats ? stats(hist) : `
         ${resumable ? `<div class="card row"><div><b>Exam in progress</b><div class="muted small">${esc(label(saved))} · ${Object.keys(saved.answers).length}/${saved.exam.length} answered</div></div><span class="spacer"></span><button data-act="discard">Discard</button><button class="primary" data-act="resume">Resume</button></div>` : ""}
         ${Object.values(KB.certs).map((c) => `
           <div class="card cert">
@@ -126,8 +129,7 @@ if (typeof document !== "undefined") {
             <div class="domains">
               ${c.domains.map((d) => `<button data-start="${esc(c.id)}" data-domain="${esc(d.id)}"><span>${esc(d.name)}</span><span class="muted small">${d.weight}%</span></button>`).join("")}
             </div>
-          </div>`).join("")}
-        ${stats(hist)}
+          </div>`).join("")}`}
       </div>`;
     app.onclick = (e) => {
       const t = e.target.closest("[data-start],[data-act],[data-hist]");
@@ -143,9 +145,9 @@ if (typeof document !== "undefined") {
 
   // "My stats": per certification, totals, accuracy by domain across all attempts, and the attempt list.
   function stats(hist) {
-    if (!hist.length) return "";
+    if (!hist.length) return `<div class="card muted">No tests yet. Finished tests and your accuracy by domain show up here.</div>`;
     return `<div class="stack">
-      <div class="row"><h2 style="margin:0">My stats</h2><span class="muted small">Saved in this browser only</span><span class="spacer"></span><button data-act="clear-history">Clear history</button></div>
+      <div class="row"><span class="muted small">Saved in this browser only</span><span class="spacer"></span><button data-act="clear-history">Clear history</button></div>
       ${Object.values(KB.certs).map((c) => {
         const mine = hist.filter((h) => h.certId === c.id);
         if (!mine.length) return "";
@@ -298,7 +300,7 @@ if (typeof document !== "undefined") {
               </div></details>`;
           }).join("")}
         </div>
-        <div class="row"><button data-act="home">All tests</button><span class="spacer"></span><button class="primary" data-act="retake">New exam</button></div>
+        <div class="row"><button data-act="home">${location.hash === "#stats" ? "My stats" : "All tests"}</button><span class="spacer"></span><button class="primary" data-act="retake">New exam</button></div>
       </div>`;
     app.onchange = null;
     app.onclick = (e) => {
@@ -311,5 +313,7 @@ if (typeof document !== "undefined") {
     window.scrollTo(0, 0);
   }
 
+  // Tabs are URL hashes (#tests, #stats) so back/forward and reloads keep the tab.
+  window.addEventListener("hashchange", () => { if (app.querySelector(".tabs")) { landing(); window.scrollTo(0, 0); } });
   landing();
 }
