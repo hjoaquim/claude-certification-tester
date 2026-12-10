@@ -29,6 +29,7 @@ After editing a KB file, hard-reload the browser: cached script files cause stal
 - Question shape: `{id, domain, task, scenario, question, options, answer: [indexes], explanation}`; ids like `d2-014`, prefixed with the domain id.
 - Options are shuffled at runtime: never reference letters ("both A and B", "option C") in options or explanations.
 - No em dashes anywhere; use `-`.
+- Option length must not give the answer away: no length rank (longest, second longest, ...) may hold more than 40% of a domain's correct single-answer options. Subagents tend to write the right answer longest, and "fixing" it by padding one distractor just makes it second longest.
 - No duplicate question stems; every `task` must exist in the cert's `tasks`; each domain's bank must be at least one exam's quota (aim much larger so attempts vary).
 
 Use `/add-certification` to add a new certification end to end.

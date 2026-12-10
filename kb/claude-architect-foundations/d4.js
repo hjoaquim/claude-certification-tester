@@ -8,7 +8,7 @@ KB.add("claude-architect-foundations", [
     question: "Your review prompt includes the instruction \"check that code comments are accurate.\" Developers report that most comment-related findings are nitpicks about wording, tense, or comments that are merely incomplete, while a few real mismatches get lost in the noise. What change will most improve precision for this category?",
     options: [
       "Add \"be conservative and only flag comments you are highly confident about\" to the instruction",
-      "Replace it with an explicit criterion: flag a comment only when its stated behavior contradicts the code",
+      "Replace it with an explicit criterion: flag a comment only when its stated behavior contradicts what the code does",
       "Ask Claude to attach a 1-10 confidence score to each comment finding and post only scores of 8 or above",
       "Move the comment check to the end of the prompt so it receives less emphasis than the bug and security checks"
     ],
@@ -193,7 +193,7 @@ KB.add("claude-architect-foundations", [
       "Add few-shot examples showing correct citation extraction from both inline-citation and bibliography-style papers",
       "Make the citation field optional so the subagent stops failing validation on bibliography-style papers",
       "Preprocess every paper to delete the bibliography section so the subagent focuses on the main text",
-      "Route bibliography-style papers directly to the synthesis agent, which can resolve the citations from the wider context"
+      "Route bibliography-style papers to the synthesis agent, which can resolve citations from wider context"
     ],
     answer: [0],
     explanation: "Few-shot examples that show correct handling of varied document structures, such as inline citations versus bibliographies, directly teach the subagent how to resolve each format. Making the field optional hides the miss rather than fixing it. Deleting bibliographies removes the very information needed, and the synthesis agent should receive attributed findings rather than raw resolution work."
@@ -207,7 +207,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Mark the field as required in the schema so the model cannot return null for methodology",
       "Retry each null result up to three times with an instruction to look harder for the methodology",
-      "Add a long paragraph to the prompt listing every section heading under which a methodology description might appear",
+      "Add a long paragraph to the prompt listing every section heading where a methodology description might appear",
       "Add few-shot examples showing correct methodology extraction from reports where it is embedded in other sections"
     ],
     answer: [3],
@@ -222,7 +222,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Add a rule telling the reviewer never to flag exception handlers located in files whose names contain handler or middleware",
       "Disable the error-handling category permanently, since these findings are mostly false positives",
-      "Add few-shot examples contrasting an acceptable top-level catch-and-log handler with one that silently swallows errors",
+      "Add few-shot examples contrasting a top-level catch-and-log handler with one that swallows errors",
       "Instruct the reviewer to flag broad exception handlers only when it is very sure they are a problem"
     ],
     answer: [2],
@@ -238,7 +238,7 @@ KB.add("claude-architect-foundations", [
       "Include a coverage percentage target in the prompt so the model aims for a higher overall line coverage number",
       "Add few-shot examples that identify branch-level coverage gaps inside functions that already have tests",
       "Ask the model to generate tests for every function regardless of whether tests already exist",
-      "Instruct the model to treat any function with fewer than five tests as insufficiently covered"
+      "Instruct the model to treat any function with fewer than five tests as insufficiently covered by the suite"
     ],
     answer: [1],
     explanation: "Few-shot examples are effective for demonstrating ambiguous-case handling such as branch-level coverage gaps, which the model is not recognizing from instructions alone. A coverage target does not show what a branch gap looks like. Generating tests for everything produces duplicates of existing scenarios, and a test-count threshold is a crude proxy unrelated to which branches are covered."
@@ -286,7 +286,7 @@ KB.add("claude-architect-foundations", [
       "Add a stronger instruction, such as \"Your entire response must be valid JSON with no other text before or after it\"",
       "Define an extraction tool whose input schema is the target structure, and read data from the tool_use block",
       "Run a JSON repair library on every response and retry only those that still fail after repair",
-      "Retry any response that fails to parse with the same prompt until a valid response is produced"
+      "Retry any response that fails to parse with the same prompt and settings until a valid JSON response is produced"
     ],
     answer: [1],
     explanation: "Tool use with a JSON schema is the most reliable way to get schema-compliant structured output and eliminates JSON syntax errors. Stronger instructions still leave a non-zero failure rate. Repair libraries and blind retries treat symptoms, adding cost and latency without removing the root cause."
@@ -314,7 +314,7 @@ KB.add("claude-architect-foundations", [
     question: "Your workflow must run extract_metadata on each document before any enrichment tools (lookup_company, classify_industry) are called, because the enrichment steps depend on the extracted identifiers. In testing, the model sometimes calls an enrichment tool first. What is the most reliable way to enforce the ordering?",
     options: [
       "Set tool_choice to \"any\" for the first request so that the model is required to call some extraction-related tool",
-      "Add a numbered step list to the system prompt stating that extract_metadata must always be called first",
+      "Add a numbered step list to the system prompt stating that extract_metadata must always be called before any other tool",
       "Force tool_choice to {\"type\": \"tool\", \"name\": \"extract_metadata\"} first, then run enrichment in follow-up turns",
       "Merge extract_metadata and the enrichment tools into one large tool so ordering no longer matters"
     ],
@@ -331,7 +331,7 @@ KB.add("claude-architect-foundations", [
       "Add a regex pattern to the field so only properly formatted PO numbers are accepted",
       "Keep the field required but instruct the model to output the string \"N/A\" whenever no PO number can be found",
       "Move the PO number into a free-text notes field so the schema no longer constrains it",
-      "Make purchase_order_number optional and nullable so the model can return null when the invoice has none"
+      "Make purchase_order_number nullable and optional so the model can return null"
     ],
     answer: [3],
     explanation: "When a field is required but the source may not contain the information, the model is pushed to fabricate a value to satisfy the schema. Making it optional and nullable lets the model honestly report absence. A regex pattern still allows well-formatted fabrications, a sentinel string pollutes the field's type, and moving it to free text loses the structure downstream systems need."
@@ -343,7 +343,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s3",
     question: "Subagent findings include a source_type enum with the values [\"peer_reviewed\", \"preprint\", \"news\", \"government\"]. Sources such as industry white papers and conference talks are being forced into \"news\" or \"preprint\", and the synthesis agent then weights them incorrectly. What is the best schema adjustment?",
     options: [
-      "Change source_type to a free-text string so subagents can describe any source accurately",
+      "Change source_type to a free-text string so subagents can describe any source accurately in their own words",
       "Add an \"other\" enum value together with a source_type_detail string field describing the actual type",
       "Remove source_type entirely and let the synthesis agent infer the type from the URL",
       "Add every source type you can think of to the enum so no source ever needs to be forced into the wrong value"
@@ -375,7 +375,7 @@ KB.add("claude-architect-foundations", [
     question: "Your extraction tool defines invoice_date as a string, and the documents contain dates like \"03/04/24\", \"4 March 2024\", and \"2024.03.04\". Extracted values come back in whatever format the source used, which breaks the downstream accounting import. What is the best fix?",
     options: [
       "Add normalization rules to the prompt alongside the schema, e.g. convert to ISO 8601 and how to resolve day/month order",
-      "Change invoice_date to an integer field so the model must output a numeric Unix timestamp rather than a formatted string",
+      "Change invoice_date to an integer field so the model must output a Unix timestamp instead of a formatted string",
       "Leave extraction unchanged and have the accounting team map each format manually during import",
       "Run each extraction twice and keep the date only when both runs return exactly the same string"
     ],
@@ -423,7 +423,7 @@ KB.add("claude-architect-foundations", [
       "Set tool_choice to \"any\" so the model must call a tool rather than return prose",
       "Keep tool_choice \"auto\" and add an instruction that summaries must always use the tool",
       "Remove all other tools from the agent permanently so only create_handoff_summary is available",
-      "Force tool_choice to {\"type\": \"tool\", \"name\": \"create_handoff_summary\"} for that request"
+      "Force tool_choice to {\"type\": \"tool\", \"name\": \"create_handoff_summary\"}"
     ],
     answer: [3],
     explanation: "Forcing the specific tool guarantees a structured handoff summary at that step. \"any\" prevents prose but still allows the model to call lookup_order or another tool. \"auto\" with an instruction remains probabilistic, and permanently removing tools would break the rest of the agent's workflow."
@@ -435,7 +435,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s4",
     question: "Your productivity tool asks Claude to describe a legacy module's public API by calling a record_api_surface tool with a JSON schema. The calling code reads the first content block's text and fails because it is empty or missing. How should the code obtain the structured data?",
     options: [
-      "Read the input field of the tool_use content block, which contains the schema-shaped data",
+      "Read the tool_use block's input field, which already holds the schema-shaped data",
       "Send a follow-up request asking Claude to repeat the tool arguments as plain JSON text",
       "Set stop_reason to \"end_turn\" in the request so the model returns the data as text",
       "Concatenate the text of all content blocks in the response and parse the first JSON object found in that text"
@@ -454,7 +454,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Retry with a higher temperature so the model is more likely to produce a different and hopefully valid answer",
       "Send a follow-up with the original document, the failed extraction, and the specific validation errors",
-      "Retry with a shorter prompt that removes the examples, so the model focuses only on the schema",
+      "Retry with a shorter prompt that removes the few-shot examples, so the model can focus only on the schema",
       "Skip retries and send every failed extraction directly to a human reviewer"
     ],
     answer: [1],
@@ -468,7 +468,7 @@ KB.add("claude-architect-foundations", [
     question: "Validation flags contract_end_date as missing on many service agreements. Inspection shows these contracts say \"the term shall be as specified in the Master Services Agreement,\" which is a separate document not provided to the pipeline. Your retry loop attempts each one three times. What should you change?",
     options: [
       "Increase the retry limit to five attempts and include the specific validation error message in each retry prompt",
-      "Add few-shot examples showing how to infer typical contract lengths from similar agreements",
+      "Add few-shot examples showing how to infer typical contract lengths from similar agreements in the same dataset",
       "Stop retrying when the information is absent from the document; return null and flag it for review or retrieval",
       "Make contract_end_date required so the model cannot leave it empty on these agreements"
     ],
@@ -516,7 +516,7 @@ KB.add("claude-architect-foundations", [
       "Instruct the model to always prefer the date from the signature block, since that one is the legally binding date",
       "Add a conflict_detected boolean and capture both dates with their locations for downstream resolution",
       "Run the extraction twice and keep whichever date appears in both runs",
-      "Reject any document with conflicting dates and exclude it from the dataset"
+      "Reject any document with conflicting dates and exclude it from the dataset so only clean records reach analysis"
     ],
     answer: [1],
     explanation: "A conflict_detected flag with both values preserved makes inconsistent source data visible so it can be routed for resolution instead of silently guessed. A fixed preference rule encodes a legal judgment the pipeline should not make blindly. Agreement across two runs does not resolve a genuine conflict in the source, and rejecting the documents discards them without resolution."
@@ -545,7 +545,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "They are schema syntax errors; tighten the JSON schema with stricter field types until these errors disappear",
       "They indicate tool use is not working; return to prompt-based JSON output with a validation step",
-      "They are semantic errors schemas cannot prevent; validate them and retry with the specific error feedback",
+      "They are semantic errors schemas cannot prevent; validate and retry with the specific errors",
       "They are model hallucinations; add an instruction telling the model to double-check its numbers"
     ],
     answer: [2],
@@ -560,7 +560,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Retry page-number failures with the error and document; make sample_size nullable and stop retrying when absent",
       "Retry all failures with the specific validation error, and raise the limit to ten attempts for any required fields",
-      "Remove both fields from validation so the subagent's output always passes through to synthesis",
+      "Remove both fields from validation entirely so the subagent's output always passes straight through to synthesis",
       "Send all failures to the coordinator so it can re-run the subagent with a different model"
     ],
     answer: [0],
@@ -574,7 +574,7 @@ KB.add("claude-architect-foundations", [
     question: "After a month of collecting detected_pattern data on dismissed review findings, you see that 60% of dismissals involve \"unused variable\" findings on test fixture parameters required by your test framework's injection mechanism. What is the most appropriate next step?",
     options: [
       "Disable all unused-variable findings across the entire codebase, since they are the main source of developer dismissals",
-      "Raise the confidence threshold for posting findings until unused-variable findings stop appearing",
+      "Raise the confidence threshold for posting findings until unused-variable findings stop appearing in reviews entirely",
       "Ask developers to add an ignore comment to each fixture parameter so the reviewer skips them",
       "Add a criterion to skip framework-injected fixture parameters, with an example contrasting a truly unused variable"
     ],
@@ -608,7 +608,7 @@ KB.add("claude-architect-foundations", [
       "Once per day, so each batch contains a full day of documents and maximizes overall batching efficiency",
       "Every 12 hours, since two submissions per day still leaves the batch half of the SLA",
       "Every 6 hours, since 6 hours of waiting plus 24 hours of processing exactly equals 30 hours",
-      "Every 4 hours, so the longest wait plus the full 24-hour window stays under 30 hours with margin"
+      "Every 4 hours, so the longest wait plus the 24-hour window stays under 30 hours"
     ],
     answer: [3],
     explanation: "The worst case is a document that arrives just after a submission: it waits a full interval, then up to 24 hours of processing. A 4-hour interval gives at most 28 hours, inside the 30-hour SLA with margin. A 6-hour interval leaves zero margin for any resubmission, while 12-hour or daily submissions exceed the SLA at 36 and 48 hours."
@@ -637,7 +637,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Rely on results being returned in the same order as the requests were submitted",
       "Instruct the model to echo the module name at the very start of its response and parse it out afterward",
-      "Set a unique custom_id for each request, such as the module path, and join results on that value",
+      "Give each request a unique custom_id, such as the module path, and join on it",
       "Submit each module as its own single-request batch so there is only one result to match"
     ],
     answer: [2],

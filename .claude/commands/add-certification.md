@@ -35,7 +35,7 @@ Bank size: at least 3x each domain's per-exam quota, so attempts differ (check.j
 
 - `{ id: "d<N>-<NNN>", domain, task, scenario, question, options, answer: [indexes], explanation }`
 - the scenario-based stem tests a judgment or tradeoff from the guide, not trivia
-- 4 plausible options of similar length; the correct one is not always the longest
+- 4 plausible options of similar length; option length must not give the answer away: across a domain's single-answer items, spread the correct option evenly across length ranks (longest, second longest, ...), at most ~30% per rank (check.js fails above 40%). Lengthening one distractor per item just moves the tell to "second longest"; vary it, and sometimes make the correct option the shortest
 - the explanation says why the answer is right and why each distractor is wrong
 - multiple-response only when the stem says "Select N", with `answer.length === N`
 - options are shuffled at runtime: never refer to letters ("both A and B")

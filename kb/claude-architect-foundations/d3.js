@@ -38,7 +38,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s4",
     question: "Your monorepo has a payments package, a data-pipeline package and a mobile app. The org maintains separate standards files (security.md, sql-style.md, accessibility.md, react-native.md) under docs/standards/. Each package maintainer knows which standards matter for their package. How should you give Claude the right standards per package while keeping configuration modular?",
     options: [
-      "In each package's CLAUDE.md, use @import to reference only the standards files relevant to that package",
+      "In each package's CLAUDE.md, @import only the standards files relevant to that package",
       "Concatenate every standards file into the root CLAUDE.md so all packages see all standards",
       "Copy the text of the relevant standards files into each package's CLAUDE.md and update them manually",
       "Add a line to the root CLAUDE.md telling Claude to read docs/standards/ whenever a task seems to touch those topics",
@@ -56,7 +56,7 @@ KB.add("claude-architect-foundations", [
       "Summarize the file down to a short bullet list and trust Claude to infer the missing details",
       "Move each section into the user-level ~/.claude/CLAUDE.md of the team that owns that topic",
       "Convert each section into a separate project skill in .claude/skills/ that developers invoke when they need that topic",
-      "Split it into focused topic files in .claude/rules/, such as testing.md, api-conventions.md and deployment.md",
+      "Split it into focused topic files in .claude/rules/, such as testing.md and deployment.md",
     ],
     answer: [3],
     explanation: "The .claude/rules/ directory is designed for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md, giving each topic a clear owner and reducing merge conflicts while staying in version control. Moving content to user-level files stops sharing it with the rest of the team. Turning standards into skills makes them on-demand instead of always applied, and aggressive summarization loses instructions the team relies on.",
@@ -85,7 +85,7 @@ KB.add("claude-architect-foundations", [
     question: "Automated PR reviews in CI ignore the team's review criteria (skip style nits, always flag missing authorization checks), yet when the platform lead runs the same prompt locally the criteria are applied. The CI runner uses a clean checkout and a fresh service account. What is the most likely cause?",
     options: [
       "The CI runner is using a different model version that does not follow review criteria",
-      "The criteria are in the platform lead's user-level CLAUDE.md, which the CI runner never sees",
+      "The criteria live in the platform lead's user-level CLAUDE.md, which CI never loads",
       "Non-interactive mode disables all CLAUDE.md loading, so criteria must be passed in the prompt",
       "The criteria file needs to be re-imported with @import after every CI checkout",
     ],
@@ -193,7 +193,7 @@ KB.add("claude-architect-foundations", [
     question: "A project skill scaffolds new database migration files. Once, while running it, Claude executed a shell command that dropped a local development table. You want the skill limited to creating and editing files. What should you configure?",
     options: [
       "Add a bold warning to SKILL.md stating that shell commands must never be executed",
-      "Set allowed-tools in the skill frontmatter to file write and edit operations only",
+      "Set allowed-tools in the skill frontmatter to file write and edit tools only",
       "Add context: fork so any destructive command is contained in an isolated sub-agent context instead",
       "Add an argument-hint so developers must confirm the migration name before it runs",
     ],
@@ -207,7 +207,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s2",
     question: "Developers often invoke the team's /new-endpoint skill with no arguments, and Claude then guesses the resource name and HTTP method, producing the wrong scaffold. What is the most direct fix?",
     options: [
-      "Add an argument-hint to the skill's frontmatter describing the required resource name and method",
+      "Add an argument-hint to the skill's frontmatter naming the required resource and method",
       "Add allowed-tools to the frontmatter so Claude cannot create files until arguments are given",
       "Add a CLAUDE.md rule telling developers that they must always pass a resource and method to /new-endpoint",
       "Run the skill with context: fork so wrong guesses do not affect the main session",
@@ -238,7 +238,7 @@ KB.add("claude-architect-foundations", [
     question: "Two pieces of guidance are being added: (1) the team's naming and error-handling standards that apply to all code, and (2) a 40-step workflow for cutting a release branch that is used about twice a month. How should they be configured?",
     options: [
       "Put both in CLAUDE.md so Claude always has the full context available",
-      "Put the standards in CLAUDE.md and the release workflow in a skill invoked on demand",
+      "Put the standards in CLAUDE.md and the release workflow in an on-demand skill",
       "Put both in skills so that neither consumes any context until a developer actually needs it",
       "Put the release workflow in CLAUDE.md and the standards in a path-scoped rule file",
     ],
@@ -363,7 +363,7 @@ KB.add("claude-architect-foundations", [
       "Write a script that syncs the 30 CLAUDE.md copies from a master file on every commit",
       "Keep the per-service files and add a quarterly review to reconcile differences",
       "Move the conventions into the CI job's prompt so they are passed on every run",
-      "Replace the copies with one .claude/rules/ file using a glob like **/*.spec.ts",
+      "Replace the copies with one .claude/rules/ file scoped to **/*.spec.ts",
     ],
     answer: [3],
     explanation: "A single path-scoped rule with a file-type glob applies the conventions to every spec file regardless of directory, eliminating drift at the source. Directory-level CLAUDE.md files are bound to directories, which is why a convention spanning many directories needed 30 copies. Sync scripts and periodic reviews add machinery around the wrong structure, and moving conventions into the CI prompt stops them applying for developers working locally.",
@@ -455,7 +455,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Enter plan mode to explore the module and design the fix before editing anything",
       "Ask Claude to first map the full call graph of the module with an Explore subagent",
-      "Use direct execution to make the fix, since the change is simple and well scoped",
+      "Use direct execution to make the fix, as the change is simple and well scoped",
       "Write an architecture decision record with Claude before applying any change",
     ],
     answer: [2],
@@ -469,7 +469,7 @@ KB.add("claude-architect-foundations", [
     question: "You must migrate from a deprecated HTTP client library to a new one. The old client is used in 48 files with several different patterns (retries, interceptors, streaming). What workflow fits best?",
     options: [
       "Use direct execution file by file, letting Claude choose the most suitable replacement pattern for each one",
-      "Investigate usages and design the migration in plan mode, then implement it with direct execution",
+      "Investigate and design the migration in plan mode, then implement it with direct execution",
       "Stay in plan mode for the entire migration so no file is edited without a fresh plan",
       "Ask Claude to rewrite all 48 files in one direct-execution prompt to keep the changes consistent",
     ],
@@ -595,7 +595,7 @@ KB.add("claude-architect-foundations", [
       "Ask Claude to implement it, then review the code carefully line by line before merging",
       "Ask Claude to implement it and then add tests afterward that cover the code it has written",
       "Ask Claude to explain its algorithm in detail and approve the explanation before coding",
-      "Write tests for expected behavior, edge cases and performance first, then share failures",
+      "Write tests for behavior, edge cases and performance up front, then share any failures",
     ],
     answer: [3],
     explanation: "Test-driven iteration, writing a suite covering expected behavior, edge cases and performance requirements before implementation and then sharing test failures, gives Claude concrete, verifiable feedback. Tests written afterward tend to confirm what the code already does rather than what it should do. Manual review and approving an explanation catch less than executable edge-case tests.",
@@ -745,7 +745,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s5",
     question: "A nightly CI job asks Claude Code to propose new test cases for recently changed modules. Engineers find that about half the suggestions duplicate scenarios the existing suite already covers. What change most directly fixes this?",
     options: [
-      "Provide the existing test files for those modules in context so covered scenarios are skipped",
+      "Provide the existing test files for those modules so covered scenarios are skipped",
       "Ask Claude to generate twice as many tests and then deduplicate them by test name afterwards",
       "Add an instruction such as 'do not generate duplicate tests' to the prompt without other changes",
       "Only generate tests for modules that currently have no tests at all",
@@ -806,7 +806,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s6",
     question: "A CI job uses Claude Code to generate tests for the extraction validators. The generated tests keep inventing ad hoc sample documents inline instead of using the repository's shared fixture library (tests/fixtures/ with invoices, receipts and malformed PDFs). What is the most effective fix?",
     options: [
-      "Document the fixture library and its conventions in CLAUDE.md so CI runs use it",
+      "Document the fixture library and its conventions in CLAUDE.md for CI",
       "Add a lint rule that fails the build whenever a test defines inline sample data",
       "Include the entire tests/fixtures/ directory contents verbatim in every CI prompt",
       "Ask reviewers to manually replace inline samples with fixtures before merging",

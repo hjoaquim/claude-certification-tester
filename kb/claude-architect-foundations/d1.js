@@ -161,7 +161,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s3",
     question: "Users increasingly send narrow factual questions such as \"When was the EU AI Act adopted?\" Every query still runs web search, document analysis, synthesis, and report generation, taking several minutes and producing a multi-page report for a one-line answer. What is the best design change?",
     options: [
-      "Build a separate lightweight agent and route users to it through a different UI entry point",
+      "Build a separate lightweight agent behind a different UI entry point",
       "Instruct the report subagent to shorten its output when the question looks simple",
       "Run all four subagents in parallel instead of in sequence to reduce total latency",
       "Have the coordinator assess query complexity and invoke only the subagents needed"
@@ -194,7 +194,7 @@ KB.add("claude-architect-foundations", [
       "Keep the direct link but add logging inside each subagent to improve traceability",
       "Merge the search and synthesis subagents into one agent so no hand-off is needed",
       "Restore hub-and-spoke routing so all subagent messages pass through the coordinator",
-      "Have the synthesis subagent poll the search subagent for errors before starting its work"
+      "Have the synthesis subagent poll the search subagent for errors before it starts"
     ],
     answer: [2],
     explanation: "In a hub-and-spoke architecture the coordinator manages all inter-subagent communication, which provides observability, consistent error handling, and controlled information flow. Point-to-point links fragment error handling across agents, which is exactly what is producing silent empty syntheses. Extra logging or polling patches symptoms of the topology, and merging agents abandons specialization."
@@ -301,7 +301,7 @@ KB.add("claude-architect-foundations", [
     question: "You defined search, analysis, synthesis, and report subagents with AgentDefinitions, but in testing the coordinator never delegates. It performs all the research itself with its own tools and produces shallow reports. Which configuration issue is the most likely cause?",
     options: [
       "The subagent descriptions are written in the second person instead of the third person",
-      "The coordinator's allowedTools does not include \"Task\", so it cannot spawn subagents",
+      "The coordinator's allowedTools does not include \"Task\", so it is unable to spawn subagents",
       "The subagents' system prompts are longer than the coordinator's system prompt",
       "The coordinator is missing a PostToolUse hook that forwards results to subagents"
     ],
@@ -377,7 +377,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Rewrite each description to state the subagent's specialty and when it should be used",
       "Merge the three subagents into one general helper with all of their tools",
-      "Add a routing table to the main agent's system prompt mapping keywords to subagent names",
+      "Add a routing table to the main agent's system prompt mapping keywords to subagents",
       "Give every subagent the same full tool set so misrouting no longer matters"
     ],
     answer: [0],
@@ -592,7 +592,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s1",
     question: "get_customer returns account creation dates as Unix timestamps, lookup_order returns ISO 8601 strings, and a legacy shipping tool returns numeric status codes (e.g., 3 for \"delivered\"). The agent sometimes miscalculates whether an order is within the 30-day return window. What is the most reliable fix?",
     options: [
-      "Add a system prompt section explaining how to convert each date format and status code",
+      "Add a system prompt section explaining each date format and status code",
       "Normalize dates and status codes in a PostToolUse hook before the model sees them",
       "Add few-shot examples showing the agent correctly comparing Unix and ISO dates",
       "Ask the agent to restate every date in ISO 8601 format before reasoning about it"
@@ -656,7 +656,7 @@ KB.add("claude-architect-foundations", [
       "A reason saying the amount exceeds the limit and the case should go to escalate_to_human",
       "A silent success response so the customer conversation is not disrupted by the block",
       "A generic error code, since the model does not need to know the business rule",
-      "An automatic refund of exactly $500, with the remainder left for the customer to request later"
+      "An automatic refund of exactly $500, leaving the remainder for a later request"
     ],
     answer: [0],
     explanation: "Interception hooks should not just block policy-violating actions but redirect to the alternative workflow, so the result should tell the agent why the call was blocked and what to do instead. A fake success misleads the agent and the customer, and a generic error is what produced the dead-end response. Partially refunding unilaterally changes the outcome without human approval."
@@ -810,7 +810,7 @@ KB.add("claude-architect-foundations", [
     options: [
       "Start a new session and ask Claude to re-investigate the caching layer from scratch",
       "Paste Monday's final message into a new session as the opening prompt",
-      "Resume the named session with --resume cache-leak and continue the investigation",
+      "Resume the named session with --resume cache-leak and continue the investigation there",
       "Run /compact in a new session to load the previous session's context"
     ],
     answer: [2],
@@ -823,7 +823,7 @@ KB.add("claude-architect-foundations", [
     scenario: "s4",
     question: "Your agent has completed a thorough analysis of a legacy order service. The team wants to compare two testing strategies, characterization tests versus contract tests, each built on that same analysis and explored independently. What is the best approach?",
     options: [
-      "Use fork_session to branch from the analysis baseline, one branch per strategy",
+      "Use fork_session to branch from the shared analysis baseline, one branch per strategy",
       "Ask the agent to explore both strategies in the same session and compare at the end",
       "Run the analysis again in two fresh sessions so each strategy starts clean",
       "Explore one strategy now and resume the session later to try the other one"

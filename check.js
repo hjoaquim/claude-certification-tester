@@ -43,6 +43,17 @@ for (const c of Object.values(KB.certs)) {
     const have = c.questions.filter((q) => q.domain === d.id).length;
     console.log(`  ${d.id} ${d.name}: ${have} in bank, ${need[d.id]} per exam`);
     if (have < need[d.id]) fail(`${d.id}: bank smaller than one exam's quota`);
+    // Option length must not give the answer away: "pick the longest" (or second longest, or
+    // shortest...) must not be a winning strategy. Chance is ~25% per length rank.
+    const single = c.questions.filter((q) => q.domain === d.id && q.answer.length === 1);
+    const ranks = [0, 0, 0, 0, 0];
+    for (const q of single) {
+      const len = q.options.map((o) => o.length);
+      ranks[[...len].sort((a, b) => b - a).indexOf(len[q.answer[0]])]++;
+    }
+    ranks.forEach((n, r) => {
+      if (n > 0.4 * single.length) fail(`${d.id}: correct option has length rank ${r + 1} (1 = longest) in ${n}/${single.length} single-answer items (max 40%)`);
+    });
   }
 
   // Generate many exams: exact size, quotas honored, no repeats, variety between attempts.
