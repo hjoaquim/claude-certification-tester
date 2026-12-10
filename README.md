@@ -28,9 +28,11 @@ Multiple-response questions are scored all-or-nothing.
 Questions are plain JS files in `kb/`, loaded by `<script>` tags so the app also works from `file://`.
 
 ```
-kb/index.js                               registry: KB.cert(...) and KB.add(...)
-kb/claude-architect-foundations.js        certification metadata: domains, weights, task statements, scenarios
-kb/claude-architect-foundations.d1-5.js   questions, one file per domain
+kb/
+  index.js                          registry: KB.cert(...) and KB.add(...)
+  claude-architect-foundations/     one folder per certification
+    certification.js                metadata: domains, weights, task statements, scenarios
+    d1.js ... d5.js                 questions, one file per domain
 ```
 
 Each question:
@@ -52,8 +54,8 @@ Options are shuffled at runtime, so option and explanation text must never refer
 
 ### Adding a certification
 
-1. Create `kb/<cert-id>.js` with `KB.cert({ id, name, domains, tasks, scenarios, examItems, examScenarios, timeMinutes, passPct, ... })`.
-2. Add one or more question files that call `KB.add("<cert-id>", [...])`.
+1. Create `kb/<cert-id>/certification.js` with `KB.cert({ id, name, domains, tasks, scenarios, examItems, examScenarios, timeMinutes, passPct, ... })`.
+2. Add one or more question files in the same folder that call `KB.add("<cert-id>", [...])`.
 3. Add their `<script>` tags to `index.html`, after `kb/index.js` and before `app.js`.
 4. Run the check below.
 
